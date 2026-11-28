@@ -7,8 +7,8 @@
 extern double CCSN_PeakDens_CGS;
 extern double CCSN_Dt_CC_Thres_Dens;
 extern double CCSN_Dt_CC_TimeStep_Code;
-extern double CCSN_Dt_PB_NuHeat_Fac;
-extern int    CCSN_Dt_PB_NuHeat_YeMode;
+extern double CCSN_Dt_PB_Fac;
+extern int    CCSN_Dt_PB_YeMode;
 
 
 
@@ -146,12 +146,12 @@ double Mis_GetTimeStep_PostBounce( const int lv, const double dTime_dt )
             const real dYedt = amr->patch[ amr->FluSg[lv] ][lv][PID]->fluid[DYEDT_NU][k][j][i];
                   real dYe;
 
-            switch ( CCSN_Dt_PB_NuHeat_YeMode )
+            switch ( CCSN_Dt_PB_YeMode )
             {
                case 1 : dYe  = ( dYedt > 0.0 ) ? ( YeMax - Ye ) : ( YeMin - Ye );   break;
                case 2 : dYe  = Ye;                                                  break;
                case 3 : dYe  = __FLT_MAX__;                                         break;
-               default: Aux_Error( ERROR_INFO, "unsupported CCSN_Dt_PB_NuHeat_YeMode (%d) !!\n", CCSN_Dt_PB_NuHeat_YeMode );
+               default: Aux_Error( ERROR_INFO, "unsupported CCSN_Dt_PB_YeMode (%d) !!\n", CCSN_Dt_PB_YeMode );
             }
 #           else
             const real dYedt = NULL_REAL;
@@ -186,7 +186,7 @@ double Mis_GetTimeStep_PostBounce( const int lv, const double dTime_dt )
 #  endif
 
 
-   dt_NuHeat = CCSN_Dt_PB_NuHeat_Fac / dtInv_NuHeat;
+   dt_NuHeat = CCSN_Dt_PB_Fac / dtInv_NuHeat;
 
    return dt_NuHeat;
 

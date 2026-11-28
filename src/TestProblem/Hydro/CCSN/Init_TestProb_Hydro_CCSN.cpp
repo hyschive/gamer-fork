@@ -41,7 +41,7 @@ static int        CCSN_ColIdx_Omega;               // column index of angular fr
 static int        CCSN_Opt_InitEint;               // Mode of obtaining internal energy in SetGridIC()
                                                    // ( 1=Temp Mode: Eint(dens, temp, [Ye])
                                                    //   2=Pres Mode: Eint(dens, pres, [Ye]) )
-       bool       CCSN_Is_PostBounce = false;      // boolean that indicates whether core bounce has occurred [0]
+       bool       CCSN_Is_PostBounce = false;      // boolean that indicates whether core bounce has occurred
                                                    // (determined from CCSN_BounceTime and automatically updated in restart runs)
        double     CCSN_BounceTime = -1.0;          // bounce time in code units
 
@@ -74,14 +74,18 @@ static double     CCSN_Rot_Fac;                    // multiplication factor for 
        double     CCSN_Ref_Shock_Rsh;              // average shock radius threshold for activating the shock-radius-based criterion, in cm
        double     CCSN_Ref_Shock_Rad;              // minimum radius for applying the shock-radius-based criterion, in cm
 
-       double     CCSN_Dt_CC_Thres_Dens;           // central density threshold for reducing the time step in the collapse phase, in g/cm3
-       double     CCSN_Dt_CC_TimeStep;             // reduced time step when the central density exceeds CCSN_Dt_CC_Thres_Dens, in s
-       double     CCSN_Dt_PB_NuHeat_Fac;           // factor that scales the time step constrained by the neutrino scheme
-       int        CCSN_Dt_PB_NuHeat_YeMode;        // dt criterion on Ye for the neutrino scheme (1=Ye-Ye_min/Ye_max, 2=Ye, 3=none) [1]
+       double     CCSN_Dt_CC_Thres_Dens;           // central density threshold for reducing the time-step in the collapse phase, in g/cm3
+       double     CCSN_Dt_CC_TimeStep;             // reduced time-step when the central density exceeds CCSN_Dt_CC_Thres_Dens, in s
+       double     CCSN_Dt_PB_Fac;                  // factor that scales the time-step constrained by the neutrino scheme
+       int        CCSN_Dt_PB_YeMode;               // Ye-based time-step criterion for the neutrino scheme (1=Ye-Ye_min/Ye_max, 2=Ye, 3=none)
+       int        CCSN_Dt_PB_YeMode_Fallback;      // fallback Ye-based time-step criterion for the neutrino scheme when dt below the threshold
+                                                   // (1=Ye-Ye_min/Ye_max, 2=Ye, 3=none)
+       double     CCSN_Dt_PB_YeMode_DtThres;       // time-step threshold for switching to the fallback Ye-based criterion, in code units
+
 
 static bool       CCSN_Output_GW;                  // output GW signals (0=off, 1=on)
 static double     CCSN_Output_GW_Dt;               // output GW signals every CCSN_Output_GW_Dt time interval
-       double     CCSN_Output_PB_Dt;               // output data every CCSN_Output_PB_Dt time interval during the postbounce phase [-1.0]
+       double     CCSN_Output_PB_Dt;               // output data every CCSN_Output_PB_Dt time interval during the postbounce phase
 
        double     CCSN_Shock_ThresFac_Pres;        // pressure threshold factor for detecting postbounce shock
        double     CCSN_Shock_ThresFac_Vel;         // velocity threshold factor for detecting postbounce shock
@@ -184,50 +188,52 @@ void LoadInputTestProb( const LoadParaMode_t load_mode, ReadPara_t *ReadPara, HD
 // --> some handy constants (e.g., NoMin_int, Eps_float, ...) are defined in "include/ReadPara.h"
 // --> LOAD_PARA() is defined in "include/TestProb.h"
 // ******************************************************************************************************************************
-// LOAD_PARA( load_mode, "KEY_IN_THE_FILE",          &VARIABLE,                  DEFAULT,      MIN,              MAX               );
+// LOAD_PARA( load_mode, "KEY_IN_THE_FILE",            &VARIABLE,                    DEFAULT,      MIN,              MAX               );
 // ******************************************************************************************************************************
-   LOAD_PARA( load_mode, "CCSN_Prob",                &CCSN_Prob,                -1,            Migration_Test,   CCSN              );
-   LOAD_PARA( load_mode, "CCSN_Prof_File",            CCSN_Prof_File,            Useless_str,  Useless_str,      Useless_str       );
-   LOAD_PARA( load_mode, "CCSN_Is_PostBounce",       &CCSN_Is_PostBounce,        false,        Useless_bool,     Useless_bool      );
-   LOAD_PARA( load_mode, "CCSN_Opt_InitEint",        &CCSN_Opt_InitEint,         1,            1,                2                 );
+   LOAD_PARA( load_mode, "CCSN_Prob",                  &CCSN_Prob,                  -1,            Migration_Test,   CCSN              );
+   LOAD_PARA( load_mode, "CCSN_Prof_File",              CCSN_Prof_File,              Useless_str,  Useless_str,      Useless_str       );
+   LOAD_PARA( load_mode, "CCSN_Is_PostBounce",         &CCSN_Is_PostBounce,          false,        Useless_bool,     Useless_bool      );
+   LOAD_PARA( load_mode, "CCSN_Opt_InitEint",          &CCSN_Opt_InitEint,           1,            1,                2                 );
 #  ifdef MHD
-   LOAD_PARA( load_mode, "CCSN_Mag",                 &CCSN_Mag,                  1,            0,                2                 );
-   LOAD_PARA( load_mode, "CCSN_Mag_B0",              &CCSN_Mag_B0,               1.0e10,       0.0,              NoMax_double      );
-   LOAD_PARA( load_mode, "CCSN_Mag_np",              &CCSN_Mag_np,               0.0,          NoMin_double,     NoMax_double      );
-   LOAD_PARA( load_mode, "CCSN_Mag_R0",              &CCSN_Mag_R0,               1.0e8,        Eps_double,       NoMax_double      );
+   LOAD_PARA( load_mode, "CCSN_Mag",                   &CCSN_Mag,                    1,            0,                2                 );
+   LOAD_PARA( load_mode, "CCSN_Mag_B0",                &CCSN_Mag_B0,                 1.0e10,       0.0,              NoMax_double      );
+   LOAD_PARA( load_mode, "CCSN_Mag_np",                &CCSN_Mag_np,                 0.0,          NoMin_double,     NoMax_double      );
+   LOAD_PARA( load_mode, "CCSN_Mag_R0",                &CCSN_Mag_R0,                 1.0e8,        Eps_double,       NoMax_double      );
 #  endif
-   LOAD_PARA( load_mode, "CCSN_Rot",                 &CCSN_Rot,                  0,            0,                2                 );
-   LOAD_PARA( load_mode, "CCSN_Rot_R0",              &CCSN_Rot_R0,               2.0e8,        Eps_double,       NoMax_double      );
-   LOAD_PARA( load_mode, "CCSN_Rot_Omega0",          &CCSN_Rot_Omega0,           0.5,          0.0,              NoMax_double      );
-   LOAD_PARA( load_mode, "CCSN_Rot_Fac",             &CCSN_Rot_Fac,             -1.0,          NoMin_double,     NoMax_double      );
+   LOAD_PARA( load_mode, "CCSN_Rot",                   &CCSN_Rot,                    0,            0,                2                 );
+   LOAD_PARA( load_mode, "CCSN_Rot_R0",                &CCSN_Rot_R0,                 2.0e8,        Eps_double,       NoMax_double      );
+   LOAD_PARA( load_mode, "CCSN_Rot_Omega0",            &CCSN_Rot_Omega0,             0.5,          0.0,              NoMax_double      );
+   LOAD_PARA( load_mode, "CCSN_Rot_Fac",               &CCSN_Rot_Fac,               -1.0,          NoMin_double,     NoMax_double      );
 
-   LOAD_PARA( load_mode, "CCSN_Ref_CC_Flag1",        &CCSN_Ref_CC_Flag1,         false,        Useless_bool,     Useless_bool      );
-   LOAD_PARA( load_mode, "CCSN_Ref_CC_Flag2",        &CCSN_Ref_CC_Flag2,         false,        Useless_bool,     Useless_bool      );
-   LOAD_PARA( load_mode, "CCSN_Ref_CC_MaxLv1",       &CCSN_Ref_CC_MaxLv1,       -1,            NoMin_int,        NoMax_int         );
-   LOAD_PARA( load_mode, "CCSN_Ref_CC_MaxLv2",       &CCSN_Ref_CC_MaxLv2,       -1,            NoMin_int,        NoMax_int         );
-   LOAD_PARA( load_mode, "CCSN_Ref_CC_Dens1",        &CCSN_Ref_CC_Dens1,         1.0e11,       0.0,              NoMax_double      );
-   LOAD_PARA( load_mode, "CCSN_Ref_CC_Dens2",        &CCSN_Ref_CC_Dens2,         1.0e12,       0.0,              NoMax_double      );
-   LOAD_PARA( load_mode, "CCSN_Ref_MaxLv_Rad",       &CCSN_Ref_MaxLv_Rad,        3.0e6,        Eps_double,       NoMax_double      );
-   LOAD_PARA( load_mode, "CCSN_Ref_MaxLv_Rad_OutLv", &CCSN_Ref_MaxLv_Rad_OutLv, -1,            NoMin_int,        MAX_LEVEL         );
-   LOAD_PARA( load_mode, "CCSN_Ref_BaseRad",         &CCSN_Ref_BaseRad,         -1.0,          NoMin_double,     NoMax_double      );
-   LOAD_PARA( load_mode, "CCSN_Ref_AngRes_Min",      &CCSN_Ref_AngRes_Min,      -1.0,          NoMin_double,     NoMax_double      );
-   LOAD_PARA( load_mode, "CCSN_Ref_AngRes_Max",      &CCSN_Ref_AngRes_Max,      -1.0,          NoMin_double,     NoMax_double      );
-   LOAD_PARA( load_mode, "CCSN_Ref_Shock_AngResMax", &CCSN_Ref_Shock_AngResMax, -1.0,          NoMin_double,     NoMax_double      );
-   LOAD_PARA( load_mode, "CCSN_Ref_Shock_Rsh",       &CCSN_Ref_Shock_Rsh,        1.5e7,        Eps_double,       NoMax_double      );
-   LOAD_PARA( load_mode, "CCSN_Ref_Shock_Rad",       &CCSN_Ref_Shock_Rad,        1.5e7,        Eps_double,       NoMax_double      );
+   LOAD_PARA( load_mode, "CCSN_Ref_CC_Flag1",          &CCSN_Ref_CC_Flag1,           false,        Useless_bool,     Useless_bool      );
+   LOAD_PARA( load_mode, "CCSN_Ref_CC_Flag2",          &CCSN_Ref_CC_Flag2,           false,        Useless_bool,     Useless_bool      );
+   LOAD_PARA( load_mode, "CCSN_Ref_CC_MaxLv1",         &CCSN_Ref_CC_MaxLv1,         -1,            NoMin_int,        NoMax_int         );
+   LOAD_PARA( load_mode, "CCSN_Ref_CC_MaxLv2",         &CCSN_Ref_CC_MaxLv2,         -1,            NoMin_int,        NoMax_int         );
+   LOAD_PARA( load_mode, "CCSN_Ref_CC_Dens1",          &CCSN_Ref_CC_Dens1,           1.0e11,       0.0,              NoMax_double      );
+   LOAD_PARA( load_mode, "CCSN_Ref_CC_Dens2",          &CCSN_Ref_CC_Dens2,           1.0e12,       0.0,              NoMax_double      );
+   LOAD_PARA( load_mode, "CCSN_Ref_MaxLv_Rad",         &CCSN_Ref_MaxLv_Rad,          3.0e6,        Eps_double,       NoMax_double      );
+   LOAD_PARA( load_mode, "CCSN_Ref_MaxLv_Rad_OutLv",   &CCSN_Ref_MaxLv_Rad_OutLv,   -1,            NoMin_int,        MAX_LEVEL         );
+   LOAD_PARA( load_mode, "CCSN_Ref_BaseRad",           &CCSN_Ref_BaseRad,           -1.0,          NoMin_double,     NoMax_double      );
+   LOAD_PARA( load_mode, "CCSN_Ref_AngRes_Min",        &CCSN_Ref_AngRes_Min,        -1.0,          NoMin_double,     NoMax_double      );
+   LOAD_PARA( load_mode, "CCSN_Ref_AngRes_Max",        &CCSN_Ref_AngRes_Max,        -1.0,          NoMin_double,     NoMax_double      );
+   LOAD_PARA( load_mode, "CCSN_Ref_Shock_AngResMax",   &CCSN_Ref_Shock_AngResMax,   -1.0,          NoMin_double,     NoMax_double      );
+   LOAD_PARA( load_mode, "CCSN_Ref_Shock_Rsh",         &CCSN_Ref_Shock_Rsh,          1.5e7,        Eps_double,       NoMax_double      );
+   LOAD_PARA( load_mode, "CCSN_Ref_Shock_Rad",         &CCSN_Ref_Shock_Rad,          1.5e7,        Eps_double,       NoMax_double      );
 
-   LOAD_PARA( load_mode, "CCSN_Dt_CC_Thres_Dens",    &CCSN_Dt_CC_Thres_Dens,     1.0e13,       Eps_double,       NoMax_double      );
-   LOAD_PARA( load_mode, "CCSN_Dt_CC_TimeStep",      &CCSN_Dt_CC_TimeStep,       1.0e-5,       Eps_double,       NoMax_double      );
-   LOAD_PARA( load_mode, "CCSN_Dt_PB_NuHeat_Fac",    &CCSN_Dt_PB_NuHeat_Fac,     0.01,         Eps_double,       1.0               );
-   LOAD_PARA( load_mode, "CCSN_Dt_PB_NuHeat_YeMode", &CCSN_Dt_PB_NuHeat_YeMode,  1,            1,                3                 );
+   LOAD_PARA( load_mode, "CCSN_Dt_CC_Thres_Dens",      &CCSN_Dt_CC_Thres_Dens,       1.0e13,       Eps_double,       NoMax_double      );
+   LOAD_PARA( load_mode, "CCSN_Dt_CC_TimeStep",        &CCSN_Dt_CC_TimeStep,         1.0e-5,       Eps_double,       NoMax_double      );
+   LOAD_PARA( load_mode, "CCSN_Dt_PB_Fac",             &CCSN_Dt_PB_Fac,              0.01,         Eps_double,       1.0               );
+   LOAD_PARA( load_mode, "CCSN_Dt_PB_YeMode",          &CCSN_Dt_PB_YeMode,           1,            1,                3                 );
+   LOAD_PARA( load_mode, "CCSN_Dt_PB_YeMode_Fallback", &CCSN_Dt_PB_YeMode_Fallback,  2,            1,                3                 );
+   LOAD_PARA( load_mode, "CCSN_Dt_PB_YeMode_DtThres",  &CCSN_Dt_PB_YeMode_DtThres,  -1.0,          NoMin_double,     NoMax_double      );
 
-   LOAD_PARA( load_mode, "CCSN_Output_GW",           &CCSN_Output_GW,            false,        Useless_bool,     Useless_bool      );
-   LOAD_PARA( load_mode, "CCSN_Output_GW_Dt",        &CCSN_Output_GW_Dt,         1.0,          Eps_double,       NoMax_double      );
-   LOAD_PARA( load_mode, "CCSN_Output_PB_Dt",        &CCSN_Output_PB_Dt,        -1.0,          NoMin_double,     NoMax_double      );
+   LOAD_PARA( load_mode, "CCSN_Output_GW",             &CCSN_Output_GW,              false,        Useless_bool,     Useless_bool      );
+   LOAD_PARA( load_mode, "CCSN_Output_GW_Dt",          &CCSN_Output_GW_Dt,           1.0,          Eps_double,       NoMax_double      );
+   LOAD_PARA( load_mode, "CCSN_Output_PB_Dt",          &CCSN_Output_PB_Dt,          -1.0,          NoMin_double,     NoMax_double      );
 
-   LOAD_PARA( load_mode, "CCSN_Shock_ThresFac_Pres", &CCSN_Shock_ThresFac_Pres,  0.5,          Eps_double,       NoMax_double      );
-   LOAD_PARA( load_mode, "CCSN_Shock_ThresFac_Vel",  &CCSN_Shock_ThresFac_Vel,   0.1,          Eps_double,       NoMax_double      );
-   LOAD_PARA( load_mode, "CCSN_Shock_Weight",        &CCSN_Shock_Weight,         2,            1,                2                 );
+   LOAD_PARA( load_mode, "CCSN_Shock_ThresFac_Pres",   &CCSN_Shock_ThresFac_Pres,    0.5,          Eps_double,       NoMax_double      );
+   LOAD_PARA( load_mode, "CCSN_Shock_ThresFac_Vel",    &CCSN_Shock_ThresFac_Vel,     0.1,          Eps_double,       NoMax_double      );
+   LOAD_PARA( load_mode, "CCSN_Shock_Weight",          &CCSN_Shock_Weight,           2,            1,                2                 );
 
 } // FUNCITON : LoadInputTestProb
 
@@ -518,6 +524,12 @@ void SetParameter()
       Aux_Error( ERROR_INFO, "CCSN_Ref_AngRes_Min (%14.7e) must be larger than 2.0 * CCSN_Ref_AngRes_Max (%14.7e) !!\n",
                  CCSN_Ref_AngRes_Min, CCSN_Ref_AngRes_Max );
 
+   if ( CCSN_Dt_PB_YeMode_DtThres > 0.0  &&
+        CCSN_Dt_PB_YeMode  ==  1         &&
+        CCSN_Dt_PB_YeMode  ==  CCSN_Dt_PB_YeMode_Fallback )
+      Aux_Error( ERROR_INFO, "CCSN_Dt_PB_YeMode_Fallback (%d) is same as CCSN_Dt_PB_YeMode (%d) !!\n",
+                 CCSN_Dt_PB_YeMode_Fallback, CCSN_Dt_PB_YeMode );
+
 
 // (2) set the problem-specific derived parameters
 // convert runtime parameters to the code unit
@@ -606,11 +618,12 @@ void SetParameter()
       if ( CCSN_Prob == CCSN )
       {
       if ( !CCSN_Is_PostBounce ) {
-      Aux_Message( stdout, "  density threshold for reducing dt in the collapse phase, in g/cm3  = %14.7e\n", CCSN_Dt_CC_Thres_Dens    );
-      Aux_Message( stdout, "  reduced dt when central density exceeds the threshold near bounce  = %14.7e\n", CCSN_Dt_CC_TimeStep      ); }
-
-      Aux_Message( stdout, "  scaling factor for dt constrained by the neutrino scheme           = %14.7e\n", CCSN_Dt_PB_NuHeat_Fac    );
-      Aux_Message( stdout, "  dt criterion on Ye for the neutrino scheme                         = %d\n",     CCSN_Dt_PB_NuHeat_YeMode );
+      Aux_Message( stdout, "  density threshold for reducing dt in the collapse phase, in g/cm3  = %14.7e\n", CCSN_Dt_CC_Thres_Dens      );
+      Aux_Message( stdout, "  reduced dt when central density exceeds the threshold near bounce  = %14.7e\n", CCSN_Dt_CC_TimeStep        ); }
+      Aux_Message( stdout, "  scaling factor for time-step constrained by the neutrino scheme    = %14.7e\n", CCSN_Dt_PB_Fac             );
+      Aux_Message( stdout, "  Ye-based time-step criterion for the neutrino scheme               = %d\n",     CCSN_Dt_PB_YeMode          );
+      Aux_Message( stdout, "  fallback Ye-based time-step criterion for the neutrino scheme      = %d\n",     CCSN_Dt_PB_YeMode_Fallback );
+      Aux_Message( stdout, "  time-step threshold for the fallback Ye-based criterion            = %14.7e\n", CCSN_Dt_PB_YeMode_DtThres  );
       }
 
 //    data dump
@@ -1324,7 +1337,19 @@ double Mis_GetTimeStep_CCSN( const int lv, const double dTime_dt )
    {
 #     if ( NEUTRINO_SCHEME == LIGHTBULB  ||  NEUTRINO_SCHEME == LEAKAGE )
       if ( SrcTerms.Lightbulb  ||  SrcTerms.Leakage )
-         dt_CCSN = fmin(  dt_CCSN, Mis_GetTimeStep_PostBounce  ( lv, dTime_dt )  );
+      {
+         double dt_Neutrino = Mis_GetTimeStep_PostBounce( lv, dTime_dt );
+
+         if ( dt_Neutrino < CCSN_Dt_PB_YeMode_DtThres  &&
+              CCSN_Dt_PB_YeMode != CCSN_Dt_PB_YeMode_Fallback )
+         {
+            CCSN_Dt_PB_YeMode = CCSN_Dt_PB_YeMode_Fallback;
+            PRINT_RESET_PARA( CCSN_Dt_PB_YeMode, FORMAT_INT, "" );
+         }
+
+         dt_CCSN = fmin( dt_CCSN, dt_Neutrino );
+
+      }
 #     endif
    }
 
