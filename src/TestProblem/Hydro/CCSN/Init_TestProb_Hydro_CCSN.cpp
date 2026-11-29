@@ -569,73 +569,73 @@ void SetParameter()
    if ( MPI_Rank == 0 )
    {
       Aux_Message( stdout, "=======================================================================================\n"  );
-      Aux_Message( stdout, "  test problem ID                                                    = %d\n",     TESTPROB_ID              );
-      Aux_Message( stdout, "  target CCSN problem                                                = %s\n",     CCSN_Name                );
-      Aux_Message( stdout, "  initial profile                                                    = %s\n",     CCSN_Prof_File           );
-      Aux_Message( stdout, "  mode for obtaining internal energy                                 = %d\n",     CCSN_Opt_InitEint        );
+      Aux_Message( stdout, "  test problem ID                                                    = % d\n",     TESTPROB_ID              );
+      Aux_Message( stdout, "  target CCSN problem                                                =  %s\n",     CCSN_Name                );
+      Aux_Message( stdout, "  initial profile                                                    =  %s\n",     CCSN_Prof_File           );
+      Aux_Message( stdout, "  mode for obtaining internal energy                                 = % d\n",     CCSN_Opt_InitEint        );
       if ( CCSN_Prob == CCSN )
-      Aux_Message( stdout, "  core bounce has occurred                                           = %d\n",     CCSN_Is_PostBounce       );
+      Aux_Message( stdout, "  core bounce has occurred                                           = % d\n",     CCSN_Is_PostBounce       );
 
 //    magnetic field configuration
 #     ifdef MHD
-      Aux_Message( stdout, "  magnetic field profile                                             = %d\n",     CCSN_Mag                 );
-      Aux_Message( stdout, "  magnetic field strength, in gauss                                  = %14.7e\n", CCSN_Mag_B0              );
+      Aux_Message( stdout, "  magnetic field profile                                             = % d\n",     CCSN_Mag                 );
+      Aux_Message( stdout, "  magnetic field strength, in gauss                                  = % 14.7e\n", CCSN_Mag_B0              );
       if ( CCSN_Mag == Liu2008 )
-      Aux_Message( stdout, "  dependence of magnetic field on density                            = %14.7e\n", CCSN_Mag_np              );
+      Aux_Message( stdout, "  dependence of magnetic field on density                            = % 14.7e\n", CCSN_Mag_np              );
       if ( CCSN_Mag == Suwa2007  ||  CCSN_Mag == Obergaulinger2017 )
-      Aux_Message( stdout, "  characteristic radius of magnetic field, in cm                     = %14.7e\n", CCSN_Mag_R0              );
+      Aux_Message( stdout, "  characteristic radius of magnetic field, in cm                     = % 14.7e\n", CCSN_Mag_R0              );
 #     endif
 
 //    rotation profile
-      Aux_Message( stdout, "  mode for rotational profile                                        = %d\n",     CCSN_Rot                 );
+      Aux_Message( stdout, "  mode for rotational profile                                        = % d\n",     CCSN_Rot                 );
       if ( CCSN_Rot == 1 ) {
-      Aux_Message( stdout, "  characteristic rotational radius R_0, in cm                        = %14.7e\n", CCSN_Rot_R0              );
-      Aux_Message( stdout, "  central angular frequency Omega_0, in rad/s                        = %14.7e\n", CCSN_Rot_Omega0          ); }
+      Aux_Message( stdout, "  characteristic rotational radius R_0, in cm                        = % 14.7e\n", CCSN_Rot_R0              );
+      Aux_Message( stdout, "  central angular frequency Omega_0, in rad/s                        = % 14.7e\n", CCSN_Rot_Omega0          ); }
       if ( CCSN_Rot == 2 )
-      Aux_Message( stdout, "  multiplication factor for rotational profile                       = %14.7e\n", CCSN_Rot_Fac             );
+      Aux_Message( stdout, "  multiplication factor for rotational profile                       = % 14.7e\n", CCSN_Rot_Fac             );
 
 //    grid refinement
       if ( CCSN_Prob == CCSN  &&  !CCSN_Is_PostBounce )
       {
       if ( CCSN_Ref_CC_Flag1 ) {
-      Aux_Message( stdout, "  maximum refinement level limit 1 in the collapse phase             = %d\n",     CCSN_Ref_CC_MaxLv1       );
-      Aux_Message( stdout, "  density threshold for refinement level limit 1, in g/cm3           = %14.7e\n", CCSN_Ref_CC_Dens1        ); }
+      Aux_Message( stdout, "  maximum refinement level limit 1 in the collapse phase             = % d\n",     CCSN_Ref_CC_MaxLv1       );
+      Aux_Message( stdout, "  density threshold for refinement level limit 1, in g/cm3           = % 14.7e\n", CCSN_Ref_CC_Dens1        ); }
       if ( CCSN_Ref_CC_Flag2 ) {
-      Aux_Message( stdout, "  maximum refinement level limit 2 in the collapse phase             = %d\n",     CCSN_Ref_CC_MaxLv2       );
-      Aux_Message( stdout, "  density threshold for refinement level limit 2, in g/cm3           = %14.7e\n", CCSN_Ref_CC_Dens2        ); }
+      Aux_Message( stdout, "  maximum refinement level limit 2 in the collapse phase             = % d\n",     CCSN_Ref_CC_MaxLv2       );
+      Aux_Message( stdout, "  density threshold for refinement level limit 2, in g/cm3           = % 14.7e\n", CCSN_Ref_CC_Dens2        ); }
       }
 
-      Aux_Message( stdout, "  radius within which maximum refinement is enforced, in cm          = %14.7e\n", CCSN_Ref_MaxLv_Rad       );
-      Aux_Message( stdout, "  maximum refinement level outside CCSN_Ref_MaxLv_Rad                = %d\n",     CCSN_Ref_MaxLv_Rad_OutLv );
-      Aux_Message( stdout, "  characteristic radius for maximum refinement level, in cm          = %14.7e\n", CCSN_Ref_BaseRad         );
-      Aux_Message( stdout, "  minimum angular resolution, in degrees                             = %14.7e\n", CCSN_Ref_AngRes_Min      );
-      Aux_Message( stdout, "  maximum angular resolution, in degrees                             = %14.7e\n", CCSN_Ref_AngRes_Max      );
-      Aux_Message( stdout, "  maximum angular resolution for Rsh-based criterion, in degrees     = %14.7e\n", CCSN_Ref_Shock_AngResMax );
-      Aux_Message( stdout, "  average shock radius threshold for Rsh-based criterion, in cm      = %14.7e\n", CCSN_Ref_Shock_Rsh       );
-      Aux_Message( stdout, "  minimum radius for applying the Rsh-based criterion, in cm         = %14.7e\n", CCSN_Ref_Shock_Rad       );
+      Aux_Message( stdout, "  radius within which maximum refinement is enforced, in cm          = % 14.7e\n", CCSN_Ref_MaxLv_Rad       );
+      Aux_Message( stdout, "  maximum refinement level outside CCSN_Ref_MaxLv_Rad                = % d\n",     CCSN_Ref_MaxLv_Rad_OutLv );
+      Aux_Message( stdout, "  characteristic radius for maximum refinement level, in cm          = % 14.7e\n", CCSN_Ref_BaseRad         );
+      Aux_Message( stdout, "  minimum angular resolution, in degrees                             = % 14.7e\n", CCSN_Ref_AngRes_Min      );
+      Aux_Message( stdout, "  maximum angular resolution, in degrees                             = % 14.7e\n", CCSN_Ref_AngRes_Max      );
+      Aux_Message( stdout, "  maximum angular resolution for Rsh-based criterion, in degrees     = % 14.7e\n", CCSN_Ref_Shock_AngResMax );
+      Aux_Message( stdout, "  average shock radius threshold for Rsh-based criterion, in cm      = % 14.7e\n", CCSN_Ref_Shock_Rsh       );
+      Aux_Message( stdout, "  minimum radius for applying the Rsh-based criterion, in cm         = % 14.7e\n", CCSN_Ref_Shock_Rad       );
 
 //    time-step
       if ( CCSN_Prob == CCSN )
       {
       if ( !CCSN_Is_PostBounce ) {
-      Aux_Message( stdout, "  density threshold for reducing dt in the collapse phase, in g/cm3  = %14.7e\n", CCSN_Dt_CC_Thres_Dens      );
-      Aux_Message( stdout, "  reduced dt when central density exceeds the threshold near bounce  = %14.7e\n", CCSN_Dt_CC_TimeStep        ); }
-      Aux_Message( stdout, "  scaling factor for time-step constrained by the neutrino scheme    = %14.7e\n", CCSN_Dt_PB_Fac             );
-      Aux_Message( stdout, "  Ye-based time-step criterion for the neutrino scheme               = %d\n",     CCSN_Dt_PB_YeMode          );
-      Aux_Message( stdout, "  fallback Ye-based time-step criterion for the neutrino scheme      = %d\n",     CCSN_Dt_PB_YeMode_Fallback );
-      Aux_Message( stdout, "  time-step threshold for the fallback Ye-based criterion            = %14.7e\n", CCSN_Dt_PB_YeMode_DtThres  );
+      Aux_Message( stdout, "  density threshold for reducing dt in the collapse phase, in g/cm3  = % 14.7e\n", CCSN_Dt_CC_Thres_Dens      );
+      Aux_Message( stdout, "  reduced dt when central density exceeds the threshold near bounce  = % 14.7e\n", CCSN_Dt_CC_TimeStep        ); }
+      Aux_Message( stdout, "  scaling factor for time-step constrained by the neutrino scheme    = % 14.7e\n", CCSN_Dt_PB_Fac             );
+      Aux_Message( stdout, "  Ye-based time-step criterion for the neutrino scheme               = % d\n",     CCSN_Dt_PB_YeMode          );
+      Aux_Message( stdout, "  fallback Ye-based time-step criterion for the neutrino scheme      = % d\n",     CCSN_Dt_PB_YeMode_Fallback );
+      Aux_Message( stdout, "  time-step threshold for the fallback Ye-based criterion            = % 14.7e\n", CCSN_Dt_PB_YeMode_DtThres  );
       }
 
 //    data dump
-      Aux_Message( stdout, "  output GW signals                                                  = %d\n",     CCSN_Output_GW           );
-      Aux_Message( stdout, "  output interval of GW signals                                      = %14.7e\n", CCSN_Output_GW_Dt        );
+      Aux_Message( stdout, "  output GW signals                                                  = % d\n",     CCSN_Output_GW           );
+      Aux_Message( stdout, "  output interval of GW signals                                      = % 14.7e\n", CCSN_Output_GW_Dt        );
       if ( CCSN_Prob == CCSN )
-      Aux_Message( stdout, "  output interval during the postbounce phase                        = %14.7e\n", CCSN_Output_PB_Dt        );
+      Aux_Message( stdout, "  output interval during the postbounce phase                        = % 14.7e\n", CCSN_Output_PB_Dt        );
 
 //    miscellaneous
-      Aux_Message( stdout, "  pressure threshold factor for detecting shock                      = %14.7e\n", CCSN_Shock_ThresFac_Pres );
-      Aux_Message( stdout, "  velocity threshold factor for detecting shock                      = %14.7e\n", CCSN_Shock_ThresFac_Vel  );
-      Aux_Message( stdout, "  weighting of each cell    for detecting shock                      = %d\n",     CCSN_Shock_Weight        );
+      Aux_Message( stdout, "  pressure threshold factor for detecting shock                      = % 14.7e\n", CCSN_Shock_ThresFac_Pres );
+      Aux_Message( stdout, "  velocity threshold factor for detecting shock                      = % 14.7e\n", CCSN_Shock_ThresFac_Vel  );
+      Aux_Message( stdout, "  weighting of each cell    for detecting shock                      = % d\n",     CCSN_Shock_Weight        );
       Aux_Message( stdout, "=======================================================================================\n"  );
    }
 

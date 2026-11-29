@@ -649,18 +649,18 @@ void Src_Leakage_ComputeTau( Profile_t *Ray[], double *Edge,
          const int Idx_Phi   = int(j / NTheta);
 
 //       metadata
-         Aux_Message( File, "# Idx_Ray       : %6d\n",    j                  );
-         Aux_Message( File, "# Idx_Theta     : %6d\n",    Idx_Theta          );
-         Aux_Message( File, "# Idx_Phi       : %6d\n",    Idx_Phi            );
-         Aux_Message( File, "# Rad_NS_Nue    : %14.7e\n", NS_Rad[0]          );
-         Aux_Message( File, "# Rad_NS_Nua    : %14.7e\n", NS_Rad[1]          );
-         Aux_Message( File, "# Rad_NS_Nux    : %14.7e\n", NS_Rad[2]          );
-         Aux_Message( File, "# Heat_ERms_Nue : %14.7e\n", Heat_ERms_2D[j][0] );
-         Aux_Message( File, "# Heat_ERms_Nua : %14.7e\n", Heat_ERms_2D[j][1] );
-         Aux_Message( File, "# Heat_ERms_Nux : %14.7e\n", Heat_ERms_2D[j][2] );
-         Aux_Message( File, "# Heat_EAve_Nue : %14.7e\n", Heat_EAve_2D[j][0] );
-         Aux_Message( File, "# Heat_EAve_Nua : %14.7e\n", Heat_EAve_2D[j][1] );
-         Aux_Message( File, "# Heat_EAve_Nux : %14.7e\n", Heat_EAve_2D[j][2] );
+         Aux_Message( File, "# Idx_Ray       : % d\n",     j                  );
+         Aux_Message( File, "# Idx_Theta     : % d\n",     Idx_Theta          );
+         Aux_Message( File, "# Idx_Phi       : % d\n",     Idx_Phi            );
+         Aux_Message( File, "# Rad_NS_Nue    : % 14.7e\n", NS_Rad[0]          );
+         Aux_Message( File, "# Rad_NS_Nua    : % 14.7e\n", NS_Rad[1]          );
+         Aux_Message( File, "# Rad_NS_Nux    : % 14.7e\n", NS_Rad[2]          );
+         Aux_Message( File, "# Heat_ERms_Nue : % 14.7e\n", Heat_ERms_2D[j][0] );
+         Aux_Message( File, "# Heat_ERms_Nua : % 14.7e\n", Heat_ERms_2D[j][1] );
+         Aux_Message( File, "# Heat_ERms_Nux : % 14.7e\n", Heat_ERms_2D[j][2] );
+         Aux_Message( File, "# Heat_EAve_Nue : % 14.7e\n", Heat_EAve_2D[j][0] );
+         Aux_Message( File, "# Heat_EAve_Nua : % 14.7e\n", Heat_EAve_2D[j][1] );
+         Aux_Message( File, "# Heat_EAve_Nux : % 14.7e\n", Heat_EAve_2D[j][2] );
          Aux_Message( File, "# -------------------------------------------------------------------------------\n" );
 
          Aux_Message( File, "# %14s  %8s", "[ 1]", "[ 2]" );
