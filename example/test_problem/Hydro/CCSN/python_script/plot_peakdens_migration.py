@@ -28,7 +28,7 @@ axes.plot(time, rhoc / 1e14, label = "GAMER", alpha = alpha)
 reference = "../ReferenceSolution/MigrationTest/flash_1d.dat"
 
 if reference:
-    time, rhoc = np.genfromtxt(reference, usecols = [0, 16], unpack = True)
+    time, rhoc = np.genfromtxt(reference, unpack = True)
     time *= 1e3  # in ms
 
     axes.plot(time, rhoc / 1e14, label = "FLASH", alpha = alpha)
@@ -36,7 +36,7 @@ if reference:
 
 axes.set_xlabel("Time [ms]")
 axes.set_ylabel(r"Central Density [$10^{14}$ g cm$^{-3}$]")
-axes.legend(loc = "upper left")
+axes.legend()
 
 fig.tight_layout()
 plt.savefig("Migration_PeakDens.png", dpi = 200)

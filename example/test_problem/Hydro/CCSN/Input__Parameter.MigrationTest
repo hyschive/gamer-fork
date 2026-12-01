@@ -222,7 +222,7 @@ GREP_MAXRADIUS               -1.0         # maximum radius in the radial profile
 GREP_MINBINSIZE              -1.0         # minimum bin size                                             [-1.0]
                                           # (<=0=amr->dh[MAX_LEVEL])
 GREP_OPT_FIXUP                1           # correct the profiles after grid allocation/deallocation      [1]
-GREP_OPT_PRES                 2           # pressure computation scheme                                  [2]
+GREP_OPT_PRES                 1           # pressure computation scheme                                  [2]
                                           # (1=individual cell, 2=binned data)
 
 
@@ -290,7 +290,7 @@ OPT__OUTPUT_USER_FIELD        0           # output user-defined derived fields [
 OPT__OUTPUT_MODE              2           # (1=const step, 2=const dt, 3=dump table) -> edit "Input__DumpTable" for 3
 OPT__OUTPUT_RESTART           0           # output data immediately after restart [0]
 OUTPUT_STEP                   5           # output data every OUTPUT_STEP step ##OPT__OUTPUT_MODE==1 ONLY##
-OUTPUT_DT                     0.05        # output data every OUTPUT_DT time interval ##OPT__OUTPUT_MODE==2 ONLY##
+OUTPUT_DT                     0.1         # output data every OUTPUT_DT time interval ##OPT__OUTPUT_MODE==2 ONLY##
 OUTPUT_WALLTIME              -1.0         # output data every OUTPUT_WALLTIME walltime (<=0.0=off) [-1.0]
 OUTPUT_WALLTIME_UNIT          0           # unit of OUTPUT_WALLTIME (0=second, 1=minute, 2=hour, 3=day) [0]
 OUTPUT_PART_X                -1.0         # x coordinate for OPT__OUTPUT_PART [-1.0]

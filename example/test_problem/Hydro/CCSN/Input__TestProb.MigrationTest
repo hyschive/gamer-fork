@@ -26,4 +26,4 @@ CCSN_Mag_R0                   1.0e8              # characteristic radius of magn
 
 # data dump
 CCSN_Output_GW                0                  # output GW signals (0=off, 1=on) [0]
-CCSN_Output_GW_Dt             0.1                # output GW signals every CCSN_Output_GW_Dt time interval [1.0]
+CCSN_Output_GW_Dt             1.0                # output GW signals every CCSN_Output_GW_Dt time interval [1.0]
