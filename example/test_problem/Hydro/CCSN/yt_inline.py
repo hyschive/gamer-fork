@@ -1,4 +1,7 @@
-# script for extracting slice data of various quantities on the XY, YZ, and XZ planes
+#!/usr/bin/env python3
+"""
+Script for extracting slice data of various quantities on the XY, YZ, and XZ planes.
+"""
 
 import os
 import yt
@@ -9,7 +12,7 @@ yt.enable_parallelism()
 yt.mylog.setLevel("ERROR")
 
 
-# user setting
+# Setting
 direction_dict = {
     "x": ("YZ", 0),
     "y": ("XZ", 1),
@@ -39,25 +42,25 @@ output_step = 2
 os.makedirs(path_fnout, exist_ok = True)
 
 
-# main routine
+# Main routine
 def yt_inline():
-    # get data
+    # Get data
     ds       = yt_libyt.libytDataset()
     unit_len = ds.length_unit.v
     step     = ds.parameters["step"]
 
-    # dump data every "output_step" steps
+    # Dump data every `output_step` steps
     if step % output_step:
         return
 
-    # add the Ye field
+    # Add the Ye field
     def _ye(field, data):
         return yt.YTArray(data["Ye"].v / data["Dens"].v, "dimensionless")
 
     ds.add_field(("gas", "ye"), function = _ye,
                  units = "dimensionless", sampling_type = "cell")
 
-    # read the PNS center from the last row of Record__CCSN_Properties
+    # Read the PNS center from the last row of Record__CCSN_Properties
     pns_coord = np.genfromtxt("Record__CCSN_Properties", usecols = [11, 12, 13])  # in cm
 
     if len(pns_coord.shape) != 1:
@@ -65,7 +68,7 @@ def yt_inline():
 
     pns_coord = [coord / unit_len  for coord in pns_coord]  # in code units
 
-    # extract and save slices along the assigned coordinate axis
+    # Extract and save slices along the assigned coordinate axis
     for d in direction_list:
         fnout_label, axis = direction_dict[d]
         center_axis = pns_coord[axis]
