@@ -58,7 +58,7 @@ CCSN_Ref_Shock_Rad            1.5e7              # minimum radius for applying t
 
 # time-step
 CCSN_Dt_CC_Thres_Dens         1.0e13             # central density threshold for reducing the time-step in the collapse phase, in g/cm3 [1.0e13]
-CCSN_Dt_CC_TimeStep           1.0e-5             # reduced time-step when the central density exceeds CCSN_Dt_CC_Thres_Dens, in s [1e-5]
+CCSN_Dt_CC_TimeStep           1.0e-5             # reduced time-step when the central density exceeds CCSN_Dt_CC_Thres_Dens, in seconds [1e-5]
 CCSN_Dt_PB_Fac                0.01               # factor that scales the time-step constrained by the neutrino scheme [0.01]
 CCSN_Dt_PB_YeMode             1                  # Ye-based time-step criterion for the neutrino scheme
                                                  # (1=Ye-Ye_min/Ye_max, 2=Ye, 3=none) [1]
