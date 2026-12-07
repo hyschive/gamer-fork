@@ -691,7 +691,7 @@ void Src_WorkBeforeMajorFunc_Leakage( const int lv, const double TimeNew, const 
 // (1) set the leakage center to the GREP center, if available
    double Leakage_Center[3];
 
-#  ifdef GRAVITY
+#  ifdef GREP
    for (int i=0; i<3; i++)   Leakage_Center[i] = GREP_Center[i];
 #  else
    for (int i=0; i<3; i++)   Leakage_Center[i] = amr->BoxCenter[i];
