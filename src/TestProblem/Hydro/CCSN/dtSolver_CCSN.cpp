@@ -186,7 +186,7 @@ double Mis_GetTimeStep_PostBounce( const int lv, const double dTime_dt )
 #  endif
 
 
-   dt_NuHeat = CCSN_Dt_PB_Fac / dtInv_NuHeat;
+   if ( dtInv_NuHeat > 0.0 )   dt_NuHeat = CCSN_Dt_PB_Fac / dtInv_NuHeat;
 
    return dt_NuHeat;
 
