@@ -1024,6 +1024,9 @@ void Src_End_Leakage()
 double Src_Leakage_ConstructSeries( const int NBin, const double xmin, const double xmax, const double dx )
 {
 
+// handle the edge case that there is only one logarithmic bin
+   if ( NBin == 1)   return ( xmax - xmin ) / dx;
+
    const double Tolerance   = 1.0e-10;
    const double Target      = ( xmax - xmin ) / dx;
    const double NBin_double = double(NBin);
@@ -1033,6 +1036,10 @@ double Src_Leakage_ConstructSeries( const int NBin, const double xmin, const dou
 
 // estimate the factor
    Factor = exp( log(Target) / NBin_double );
+
+   if ( Factor == 1.0 )
+      Aux_Error( ERROR_INFO, "invalid factor (%14.7e) in %s !!\n", Factor, __FUNCTION__ );
+
 
 // solve ( xmax - xmin ) / dx = Factor + Factor^2 + ... + Factor^NBin
    while ( NIter-- )

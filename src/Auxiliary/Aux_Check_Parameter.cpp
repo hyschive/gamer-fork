@@ -1938,21 +1938,32 @@ void Aux_Check_Parameter()
    if ( SrcTerms.Leakage )
       Aux_Error( ERROR_INFO, "NEUTRINO_SCHEME != LEAKAGE for the leakage scheme !!\n" );
 #  else
-   if ( SrcTerms.Leakage_RadiusMax < SrcTerms.Leakage_BinSize_Radius )
-      Aux_Error( ERROR_INFO, "%s (%14.7e) <= %s (%14.7e) !!\n",
-                 "SRC_LEAKAGE_RADIUSMAX", SrcTerms.Leakage_RadiusMax, "SRC_LEAKAGE_BINSIZE_RADIUS", SrcTerms.Leakage_BinSize_Radius );
+   const int NRadius_Linear = int( SrcTerms.Leakage_RadiusMin_Log / SrcTerms.Leakage_BinSize_Radius );
+
+   if ( SrcTerms.Leakage_RadiusMax <= SrcTerms.Leakage_BinSize_Radius )
+      Aux_Error( ERROR_INFO, "SRC_LEAKAGE_RADIUSMAX (%14.7e) <= SRC_LEAKAGE_BINSIZE_RADIUS (%14.7e) !!\n",
+                 SrcTerms.Leakage_RadiusMax, SrcTerms.Leakage_BinSize_Radius );
 
    if ( SrcTerms.Leakage_RadiusMax < SrcTerms.Leakage_RadiusMin_Log  )
-      Aux_Error( ERROR_INFO, "%s (%14.7e) <= %s (%14.7e) !!\n",
-                 "SRC_LEAKAGE_RADIUSMAX", SrcTerms.Leakage_RadiusMax, "SRC_LEAKAGE_RADIUSMIN_LOG", SrcTerms.Leakage_RadiusMin_Log );
+      Aux_Error( ERROR_INFO, "SRC_LEAKAGE_RADIUSMAX (%14.7e) < SRC_LEAKAGE_RADIUSMIN_LOG (%14.7e) !!\n",
+                 SrcTerms.Leakage_RadiusMax, SrcTerms.Leakage_RadiusMin_Log );
+
+   if ( SrcTerms.Leakage_RadiusMin_Log < SrcTerms.Leakage_BinSize_Radius )
+      Aux_Error( ERROR_INFO, "SRC_LEAKAGE_RADIUSMIN_LOG (%14.7e) < SRC_LEAKAGE_BINSIZE_RADIUS (%14.7e) !!\n",
+                 SrcTerms.Leakage_RadiusMin_Log, SrcTerms.Leakage_BinSize_Radius );
+
+   if ( SrcTerms.Leakage_NRadius < 2 )
+      Aux_Error( ERROR_INFO, "SRC_LEAKAGE_NRADIUS (%d) must be at least 2 !!\n", SrcTerms.Leakage_NRadius );
+
+   if ( NRadius_Linear > SrcTerms.Leakage_NRadius )
+      Aux_Error( ERROR_INFO, "SRC_LEAKAGE_NRADIUS (%d) must cover the linear bins !!\n", SrcTerms.Leakage_NRadius );
+
+   if ( NRadius_Linear == SrcTerms.Leakage_NRadius  &&
+        SrcTerms.Leakage_RadiusMax > SrcTerms.Leakage_RadiusMin_Log )
+      Aux_Error( ERROR_INFO, "SRC_LEAKAGE_NRADIUS (%d) must cover at least one logarithmic bin !!\n", SrcTerms.Leakage_NRadius );
 
    if ( SrcTerms.Leakage_NPhi > 1  &&  SrcTerms.Leakage_NPhi % 2 )
-      Aux_Error( ERROR_INFO, "(%d) must be 1 or a multiple of 2 !!\n",
-                 "SRC_LEAKAGE_NPHI", SrcTerms.Leakage_NPhi );
-
-   if ( int( SrcTerms.Leakage_RadiusMin_Log / SrcTerms.Leakage_BinSize_Radius ) > SrcTerms.Leakage_NRadius )
-      Aux_Error( ERROR_INFO, "%s (%14.7e) / %s (%14.7e) > %s (%d) !!\n",
-                 "SRC_LEAKAGE_RADIUSMIN_LOG", SrcTerms.Leakage_RadiusMin_Log, "SRC_LEAKAGE_BINSIZE_RADIUS", SrcTerms.Leakage_BinSize_Radius, "SRC_LEAKAGE_NRADIUS", SrcTerms.Leakage_NRadius );
+      Aux_Error( ERROR_INFO, "SRC_LEAKAGE_NPHI (%d) must be 1 or a multiple of 2 !!\n", SrcTerms.Leakage_NPhi );
 #  endif // #if ( NEUTRINO_SCHEME != LEAKAGE ) ... else ...
 
 #  endif // #if ( EOS != EOS_NUCLEAR ) ... else ...
