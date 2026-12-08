@@ -20,7 +20,7 @@ typedef int CCSN_Mag_t;
 const CCSN_Mag_t
    Liu2008  = 0
   ,Suwa2007 = 1
-  ,Obergaulinger2017 = 2
+  ,Varma2021 = 2
   ;
 
 static CCSN_t     CCSN_Prob;                       // target CCSN problem
@@ -582,7 +582,7 @@ void SetParameter()
       Aux_Message( stdout, "  magnetic field strength, in gauss                                  = % 14.7e\n", CCSN_Mag_B0              );
       if ( CCSN_Mag == Liu2008 )
       Aux_Message( stdout, "  dependence of magnetic field on density                            = % 14.7e\n", CCSN_Mag_np              );
-      if ( CCSN_Mag == Suwa2007  ||  CCSN_Mag == Obergaulinger2017 )
+      if ( CCSN_Mag == Suwa2007  ||  CCSN_Mag == Varma2021 )
       Aux_Message( stdout, "  characteristic radius of magnetic field, in cm                     = % 14.7e\n", CCSN_Mag_R0              );
 #     endif
 
@@ -1077,13 +1077,13 @@ double SetBFieldIC_VecPot_Suwa2007( const double x, const double y, const double
 
 
 //-------------------------------------------------------------------------------------------------------
-// Function    :  SetBFieldIC_VecPot_Obergaulinger2017
+// Function    :  SetBFieldIC_VecPot_Varma2021
 // Description :  Set the problem-specific initial condition of magnetic vector potential
 //
 // Note        :  1. This function will be invoked by multiple OpenMP threads when OPENMP is enabled
 //                   (unless OPT__INIT_GRID_WITH_OMP is disabled)
 //                   --> Please ensure that everything here is thread-safe
-//                2. Generate the B field from the vector potential in Obergaulinger & Aloy 2017, MNRAS, 469, L43:
+//                2. Generate the B field from the vector potential in Varma+ 2021, MNRAS, 508, 6033:
 //                       A_r   = 0.5 * B0 * ( R0^3 / (r^3 + R0^3) ) * r * cos(theta)
 //                       A_phi = 0.5 * B0 * ( R0^3 / (r^3 + R0^3) ) * r * sin(theta)
 //                       A_theta = 0
@@ -1098,8 +1098,8 @@ double SetBFieldIC_VecPot_Suwa2007( const double x, const double y, const double
 //
 // Return      :  "XYZ" component of the magnetic vector potential at (x, y, z, Time)
 //-------------------------------------------------------------------------------------------------------
-double SetBFieldIC_VecPot_Obergaulinger2017( const double x, const double y, const double z, const double Time,
-                                             const int lv, const char Component, double AuxArray[] )
+double SetBFieldIC_VecPot_Varma2021( const double x, const double y, const double z, const double Time,
+                                     const int lv, const char Component, double AuxArray[] )
 {
 
    const double BoxCenter[3] = { amr->BoxCenter[0], amr->BoxCenter[1], amr->BoxCenter[2] };
@@ -1118,7 +1118,7 @@ double SetBFieldIC_VecPot_Obergaulinger2017( const double x, const double y, con
 
    switch ( Component )
    {
-      case 'x' :   mag_vecpot = fac * ( x0 * y0 / r - y0 );   break;
+      case 'x' :   mag_vecpot = fac * ( x0 * z0 / r - y0 );   break;
       case 'y' :   mag_vecpot = fac * ( y0 * z0 / r + x0 );   break;
       case 'z' :   mag_vecpot = fac * ( z0 * z0 / r      );   break;
       default  :   Aux_Error( ERROR_INFO, "unsupported Axis (%d) !!\n", Component );
@@ -1127,7 +1127,7 @@ double SetBFieldIC_VecPot_Obergaulinger2017( const double x, const double y, con
 
    return mag_vecpot;
 
-} // FUNCTION : SetBFieldIC_VecPot_Obergaulinger2017
+} // FUNCTION : SetBFieldIC_VecPot_Varma2021
 #endif // #ifdef MHD
 
 
@@ -1472,10 +1472,10 @@ void Init_TestProb_Hydro_CCSN()
    {
       switch ( CCSN_Mag )
       {
-         case Liu2008           : Init_BField_ByVecPot_User_Ptr = SetBFieldIC_VecPot_Liu2008;           break;
-         case Suwa2007          : Init_BField_ByVecPot_User_Ptr = SetBFieldIC_VecPot_Suwa2007;          break;
-         case Obergaulinger2017 : Init_BField_ByVecPot_User_Ptr = SetBFieldIC_VecPot_Obergaulinger2017; break;
-         default                : Aux_Error( ERROR_INFO, "unsupported CCSN_Mag (%d) !!\n", CCSN_Mag );
+         case Liu2008   : Init_BField_ByVecPot_User_Ptr = SetBFieldIC_VecPot_Liu2008;     break;
+         case Suwa2007  : Init_BField_ByVecPot_User_Ptr = SetBFieldIC_VecPot_Suwa2007;    break;
+         case Varma2021 : Init_BField_ByVecPot_User_Ptr = SetBFieldIC_VecPot_Varma2021;   break;
+         default        : Aux_Error( ERROR_INFO, "unsupported CCSN_Mag (%d) !!\n", CCSN_Mag );
       }
    }
 
@@ -1483,10 +1483,10 @@ void Init_TestProb_Hydro_CCSN()
    {
       switch ( CCSN_Mag )
       {
-         case Liu2008           : Init_Function_BField_User_Ptr = SetBFieldIC_Liu2008;                                    break;
-         case Suwa2007          : Init_Function_BField_User_Ptr = SetBFieldIC_Suwa2007;                                   break;
-         case Obergaulinger2017 : Aux_Error( ERROR_INFO, "unsupported. use OPT__INIT_BFIELD_BYVECPOT = 2 instead.\n" );   break;
-         default                : Aux_Error( ERROR_INFO, "unsupported CCSN_Mag (%d) !!\n", CCSN_Mag );
+         case Liu2008   : Init_Function_BField_User_Ptr = SetBFieldIC_Liu2008;                                    break;
+         case Suwa2007  : Init_Function_BField_User_Ptr = SetBFieldIC_Suwa2007;                                   break;
+         case Varma2021 : Aux_Error( ERROR_INFO, "unsupported. use OPT__INIT_BFIELD_BYVECPOT = 2 instead.\n" );   break;
+         default        : Aux_Error( ERROR_INFO, "unsupported CCSN_Mag (%d) !!\n", CCSN_Mag );
       }
    }
 #  endif // #if MHD
