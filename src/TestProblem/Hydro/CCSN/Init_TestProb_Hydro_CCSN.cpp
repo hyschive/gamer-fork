@@ -104,6 +104,7 @@ static double     CCSN_Output_GW_Dt;               // output GW signals every CC
 
 
 // problem-specific function prototypes
+void   Record_CCSN_BounceTime();
 void   Record_CCSN_Properties();
 void   Record_CCSN_GWSignal();
 void   Detect_CoreBounce();
@@ -641,6 +642,10 @@ void SetParameter()
 
 
    if ( MPI_Rank == 0 )    Aux_Message( stdout, "   Setting runtime parameters ... done\n" );
+
+
+// (5) Dump the bounce time if bounce has occurred
+   Record_CCSN_BounceTime();
 
 } // FUNCTION : SetParameter
 
@@ -1222,10 +1227,12 @@ void Record_CCSN()
 
          if ( CCSN_Is_PostBounce )
          {
-//          (1-1) record the bounce time
-            if ( MPI_Rank == 0 )   Aux_Message( stdout, "Bounce time = %14.7e seconds !!\n", Time[0] * UNIT_T );
-
             CCSN_BounceTime = Time[0];
+
+//          (1-1) record the bounce time
+            if ( MPI_Rank == 0 )   Aux_Message( stdout, "Bounce time = %14.7e seconds !!\n", CCSN_BounceTime * UNIT_T );
+
+            Record_CCSN_BounceTime();
 
 //          (1-2) disable the deleptonization scheme, and enable the neutrino scheme
             SrcTerms.Deleptonization = false;

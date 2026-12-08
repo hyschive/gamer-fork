@@ -45,9 +45,10 @@ Note:
 3. The refinement threshold specified in "Input__Flag_Rho" and "Input__Flag_User" must be given in code units
 
 4. Additional record files:
-   --> Record__CCSN_Properties : Record central quantities, including peak density and its associated Ye and location,
+   --> Record__CCSN_BounceTime : Record the bounce time
+       Record__CCSN_Properties : Record central quantities, including peak density and its associated Ye and location,
                                  the CCSN center, various shock radii, and additional neutrino leakage information
-   --> Record__QuadMom_2nd     : Record the second-order time derivatives of the mass quadrupole moments
+       Record__QuadMom_2nd     : Record the second-order time derivatives of the mass quadrupole moments
 
 
 Directory and File Descriptions:

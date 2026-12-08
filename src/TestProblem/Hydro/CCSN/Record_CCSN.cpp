@@ -22,6 +22,7 @@
        double CCSN_Leakage_RadNS  [3]  = { 0.0 };
 
 extern bool   CCSN_Is_PostBounce;
+extern double CCSN_BounceTime;
 extern double CCSN_Shock_ThresFac_Pres;
 extern double CCSN_Shock_ThresFac_Vel;
 extern int    CCSN_Shock_Weight;
@@ -32,6 +33,36 @@ extern void Src_WorkBeforeMajorFunc_Leakage( const int lv, const double TimeNew,
                                              double AuxArray_Flt[], int AuxArray_Int[] );
 #endif
 
+
+
+
+//-------------------------------------------------------------------------------------------------------
+// Function    :  Record_CCSN_BounceTime
+// Description :  Record the bounce time if bounce has occurred
+//
+// Note        :  1. Invoked by SetParameter() and Record_CCSN()
+//-------------------------------------------------------------------------------------------------------
+void Record_CCSN_BounceTime()
+{
+
+   char FileName[2*MAX_STRING];
+
+   sprintf( FileName, "%s/Record__CCSN_BounceTime", OUTPUT_DIR );
+
+
+   if ( MPI_Rank == 0 )
+   {
+      if ( ! Aux_CheckFileExist(FileName)  &&  CCSN_BounceTime > 0.0 )
+      {
+         FILE *File = fopen( FileName, "w" );
+
+         Aux_Message( File, "Bounce Time: %14.7e seconds\n", CCSN_BounceTime * UNIT_T );
+
+         fclose( File );
+      }
+   }
+
+} // FUNCTION : Record_CCSN_BounceTime()
 
 
 
