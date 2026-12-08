@@ -6,6 +6,8 @@ This demo provides the setup and instructions to reproduce the B11R10VL model in
 
 Note that GAMER is under continuous development. Therefore, results obtained using the latest version may differ from those reported in the paper.
 
+For general usage instructions, refer to the [official documentation](https://github.com/gamer-project/gamer/wiki).
+
 
 ## Compilation
 
@@ -37,6 +39,10 @@ bzip2 -d $FILE
 
 3. Start the simulation by executing `./gamer` or submitting a job using a queue script (examples are provided in `example/queue`)
 
+4. Restarting from a snapshot:
+    - See the [official documentation](https://github.com/gamer-project/gamer/wiki/Running-the-Code#restarting-from-a-snapshot)
+    - When restarting from a postbounce snapshot, set `SRC_DELEPTONIZATION = 0` and `SRC_LEAKAGE = 1` in `Input__Parameter`
+
 
 ### Troubleshooting
 
@@ -53,9 +59,9 @@ The Python scripts in the `python_script` directory can be used to generate visu
 
 1. Shock evolution (upper-left panels in Figures 1 and 7):
     - Modify `plot_rsh_ccsn.py`
-2. 2D distribution of selected fields (Figures 1, 5, 10, 11):
+2. 2D distribution of selected fields (Figures 1, 5, 10, and 11):
     - Modify `plot_slice.py`
-3. Spherically/azimuthally averaged profile (Figures 6, 8):
+3. Spherically/azimuthally averaged profile (Figures 6 and 8):
     - Modify `plot_profile.py`
-4. GW strains, spectrograms, and ASD (Figure 13, 14, 16, 17):
+4. GW strains, spectrograms, and ASD (Figures 13, 14, 16, and 17):
     - Modify `plot_gw.py`

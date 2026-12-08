@@ -18,8 +18,8 @@ const CCSN_t
 
 typedef int CCSN_Mag_t;
 const CCSN_Mag_t
-   Liu2008  = 0
-  ,Suwa2007 = 1
+   Liu2008   = 0
+  ,Suwa2007  = 1
   ,Varma2021 = 2
   ;
 
@@ -41,7 +41,7 @@ static int        CCSN_ColIdx_Omega;               // column index of angular fr
 static int        CCSN_Opt_InitEint;               // Mode of obtaining internal energy in SetGridIC()
                                                    // ( 1=Temp Mode: Eint(dens, temp, [Ye])
                                                    //   2=Pres Mode: Eint(dens, pres, [Ye]) )
-       bool       CCSN_Is_PostBounce = false;      // boolean that indicates whether core bounce has occurred
+       bool       CCSN_Is_PostBounce;              // boolean that indicates whether core bounce has occurred
                                                    // (determined from CCSN_BounceTime and automatically updated in restart runs)
        double     CCSN_BounceTime = -1.0;          // bounce time in code units
 
