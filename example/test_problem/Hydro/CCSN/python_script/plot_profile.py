@@ -137,7 +137,7 @@ def plot_profile(fn, field_list, field_label = None, mode = "spherical", time_bo
           - "spherical" : spherically averaged profile.
           - "azimuthal" : azimuthally averaged profile around the Z axis.
     time_bounce : float, optional
-        Bounce time in the code units.
+        Bounce time in milliseconds.
     rmin : float, optional
         Minimum radial distance for the profile, in code units.
     rmax : float, optional
@@ -153,13 +153,14 @@ def plot_profile(fn, field_list, field_label = None, mode = "spherical", time_bo
     ds = yt.load(fn)
 
     ## Obtain required quantities
-    # Get the physical time
-    time = ds.parameters["Time"][0]
+    # Get the physical time in ms
+    time_code2ms = ds.time_unit.to("ms").v
+    time = ds.parameters["Time"][0] * time_code2ms
 
-    # Get the bounce time
+    # Get the bounce time in ms
     if time_bounce is None:
         with h5py.File(fn, "r") as h5obj:
-            time_bounce = h5obj["User"]["UserPara"]["CCSN_BounceTime"]
+            time_bounce = h5obj["User"]["UserPara"]["CCSN_BounceTime"] * time_code2ms
 
     if time_bounce > 0.0:
         time_pb  = time - time_bounce
@@ -173,6 +174,7 @@ def plot_profile(fn, field_list, field_label = None, mode = "spherical", time_bo
 
     ## Compute the profile
     radius, data_profile = compute_profile(ds, field_list, mode, rmin, rmax, nbin, logscale)
+    radius_km = radius * ds.length_unit.to("km").v
 
     ## Visualization
     lw = 3
@@ -185,7 +187,7 @@ def plot_profile(fn, field_list, field_label = None, mode = "spherical", time_bo
         if field == "radial_velocity":
             data = np.abs(data)
 
-        ax.semilogx(radius, data, lw = lw)
+        ax.semilogx(radius_km, data, lw = lw)
 
     # Add label
     for ax, label in zip(axes_ravel, field_label):

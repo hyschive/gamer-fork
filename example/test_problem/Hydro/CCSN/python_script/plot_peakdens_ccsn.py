@@ -6,9 +6,9 @@ Plot the temporal evolution of central density for CCSN simulations.
 import matplotlib
 matplotlib.use("Agg")
 
+import os
 from glob import glob
 
-import h5py
 import numpy as np
 import matplotlib.pyplot as plt
 
@@ -18,14 +18,13 @@ fig, axes = plt.subplots()
 alpha = 0.8
 
 
-# Retrieve the bounce time from HDF snapshots
-fn_list = glob("../Data_??????")
+# Retrieve the bounce time from Record__CCSN_BounceTime
+fn = "../Record__CCSN_BounceTime"
 
-if fn_list:
-    fn = sorted(fn_list)[-1]
-
-    with h5py.File(fn, "r") as h5obj:
-        time_bounce = h5obj["User"]["UserPara"]["CCSN_BounceTime"]
+if os.path.exists(fn):
+    with open(fn, "r") as f:
+        data = f.read().strip().split()
+        time_bounce = float(data[-2]) * 1e3  # in ms
 else:
     time_bounce = -1.0
 

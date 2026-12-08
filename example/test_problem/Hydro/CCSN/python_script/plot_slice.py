@@ -38,7 +38,7 @@ def plot_slice(fn, field_list, direction, time_bounce = None,
     direction : int, str, or 3-element sequence of floats
         Normal vector to the slice.
     time_bounce : float, optional
-        Bounce time in the code units.
+        Bounce time in milliseconds.
     field_zlim : dict, optional
         Dictionary specifying the display range (vmin, vmax) for each field.
     field_logscale : dict, optional
@@ -64,13 +64,14 @@ def plot_slice(fn, field_list, direction, time_bounce = None,
     if "ye" in field_list:
         _yt_addfield_ye(ds)
 
-    # Get the physical time
-    time = ds.parameters["Time"][0]
+    # Get the physical time in ms
+    time_code2ms = ds.time_unit.to("ms").v
+    time = ds.parameters["Time"][0] * time_code2ms
 
-    # Get the bounce time
+    # Get the bounce time in ms
     if time_bounce is None:
         with h5py.File(fn, "r") as h5obj:
-            time_bounce = h5obj["User"]["UserPara"]["CCSN_BounceTime"]
+            time_bounce = h5obj["User"]["UserPara"]["CCSN_BounceTime"] * time_code2ms
 
     if time_bounce > 0.0:
         time_pb  = time - time_bounce
