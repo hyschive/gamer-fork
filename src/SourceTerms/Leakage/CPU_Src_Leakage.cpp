@@ -1025,7 +1025,7 @@ double Src_Leakage_ConstructSeries( const int NBin, const double xmin, const dou
 {
 
 // handle the edge case that there is only one logarithmic bin
-   if ( NBin == 1)   return ( xmax - xmin ) / dx;
+   if ( NBin == 1 )   return ( xmax - xmin ) / dx;
 
    const double Tolerance   = 1.0e-10;
    const double Target      = ( xmax - xmin ) / dx;
