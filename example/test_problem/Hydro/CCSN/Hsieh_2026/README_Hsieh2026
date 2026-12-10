@@ -46,11 +46,23 @@ bzip2 -d $FILE
 
 ### Troubleshooting
 
-1. If you encounter the following error:
+- Insufficient GPU resources for kernel launch
+    - Description:
 ~~~
 CUDA ERROR : too many resources requested for launch !!
 ~~~
-Reduce `FLU_BLOCK_SIZE_X` in `include/CUFLU.h` for the target GPU architecture, then recompile the GAMER code.
+    - Solution: Reduce `FLU_BLOCK_SIZE_X` in `include/CUFLU.h` for the target GPU architecture, then recompile GAMER.
+
+- Insufficient GPU memory even with GPU_NSTREAM = 1
+    - Description:
+~~~
+ERROR : CUDA out of memory even with GPU_NSTREAM = 1
+        --> Try reducing *_GPU_NPGROUP in Input__Parameter manually (or set to -1) !!
+~~~
+    - Possible solutions:
+        - Reduce the number of processes per GPU.
+        - Manually reduce `*_GPU_NPGROUP` in `Input__Parameter`.
+        - Decrease the resolution of the leakage rays.
 
 
 ## Visualization
