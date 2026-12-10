@@ -2,6 +2,8 @@
 #include "NuclearEoS.h"
 #include "Src_Leakage.h"
 
+#if ( MODEL == HYDRO )
+
 
 
 static const real ONETHIRD               = 1.0 / 3.0;
@@ -1246,3 +1248,7 @@ real Compute_FermiIntegral( const int Order, const real eta )
    return integral;
 
 } // FUNCTION : Compute_FermiIntegral
+
+
+
+#endif // #if ( MODEL == HYDRO )
