@@ -94,10 +94,12 @@
 #define DE_EINT      2
 
 #ifdef DUAL_ENERGY
-#define DE_UPDATED_BY_ETOT       ('0')
-#define DE_UPDATED_BY_DUAL       ('1')
-#define DE_UPDATED_BY_MIN_PRES   ('2')
-#define DE_UPDATED_BY_ETOT_GRA   ('3')
+#define DE_UPDATED_BY_NONE       ('0')
+#define DE_UPDATED_BY_ETOT       ('1')
+#define DE_UPDATED_BY_DUAL       ('2')
+#define DE_UPDATED_BY_MIN_PRES   ('3')
+#define DE_UPDATED_BY_ETOT_GRA   ('4')
+#define DE_UPDATED_BY_REFINE     ('5')
 #endif
 
 
@@ -221,19 +223,26 @@
 #  define NCOMP_PASSIVE_BUILTIN1    0
 # endif
 
-// electron fraction (Ye), neutrino heating/cooling rate, and temperature initial guess (TEMP_IG)
-# if ( EOS == EOS_NUCLEAR )
-# if ( NUC_TABLE_MODE == NUC_TABLE_MODE_TEMP )
-#  define NCOMP_PASSIVE_BUILTIN2    3
-# else
-#  define NCOMP_PASSIVE_BUILTIN2    2
-# endif
+// exact cooling source term
+# ifdef EXACT_COOLING
+#  define NCOMP_PASSIVE_BUILTIN2    1
 # else
 #  define NCOMP_PASSIVE_BUILTIN2    0
 # endif
 
+// electron fraction (Ye), neutrino heating/cooling rate, and temperature initial guess (TEMP_IG)
+# if ( EOS == EOS_NUCLEAR )
+# if ( NUC_TABLE_MODE == NUC_TABLE_MODE_TEMP )
+#  define NCOMP_PASSIVE_BUILTIN3    3
+# else
+#  define NCOMP_PASSIVE_BUILTIN3    2
+# endif
+# else
+#  define NCOMP_PASSIVE_BUILTIN3    0
+# endif
+
 // total number of built-in scalars
-#  define NCOMP_PASSIVE_BUILTIN     ( NCOMP_PASSIVE_BUILTIN0 + NCOMP_PASSIVE_BUILTIN1 + NCOMP_PASSIVE_BUILTIN2 )
+#  define NCOMP_PASSIVE_BUILTIN     ( NCOMP_PASSIVE_BUILTIN0 + NCOMP_PASSIVE_BUILTIN1 + NCOMP_PASSIVE_BUILTIN2 + NCOMP_PASSIVE_BUILTIN3 )
 
 #endif // #if ( MODEL == HYDRO )
 
@@ -303,7 +312,7 @@
 
 
 // maximum number of output derived fields
-#  define DER_NOUT_MAX        10
+#  define DER_NOUT_MAX        30
 
 
 // maximum number of fields to be stored in HDF5 snapshots
@@ -343,17 +352,24 @@
 #  define PASSIVE_NEXT_IDX2   ( PASSIVE_NEXT_IDX1 )
 # endif
 
+# ifdef EXACT_COOLING
+#  define TCOOL               ( PASSIVE_NEXT_IDX2 )
+#  define PASSIVE_NEXT_IDX3   ( TCOOL - 1         )
+# else
+#  define PASSIVE_NEXT_IDX3   ( PASSIVE_NEXT_IDX2 )
+# endif
+
 # if ( EOS == EOS_NUCLEAR )
-#  define YE                  ( PASSIVE_NEXT_IDX2 )
+#  define YE                  ( PASSIVE_NEXT_IDX3 )
 #  define DEDT_NU             ( YE - 1            )
 # if ( NUC_TABLE_MODE == NUC_TABLE_MODE_TEMP )
 #  define TEMP_IG             ( YE - 2            )
-#  define PASSIVE_NEXT_IDX3   ( YE - 3            )
+#  define PASSIVE_NEXT_IDX4   ( YE - 3            )
 # else
-#  define PASSIVE_NEXT_IDX3   ( YE - 2            )
+#  define PASSIVE_NEXT_IDX4   ( YE - 2            )
 # endif
 # else
-#  define PASSIVE_NEXT_IDX3   ( PASSIVE_NEXT_IDX2 )
+#  define PASSIVE_NEXT_IDX4   ( PASSIVE_NEXT_IDX3 )
 # endif
 
 #endif // #if ( NCOMP_PASSIVE > 0 )
@@ -392,17 +408,24 @@
 #  define FLUX_NEXT_IDX2   ( FLUX_NEXT_IDX1  )
 # endif
 
+# ifdef EXACT_COOLING
+#  define FLUX_TCOOL       ( FLUX_NEXT_IDX2  )
+#  define FLUX_NEXT_IDX3   ( FLUX_TCOOL - 1  )
+# else
+#  define FLUX_NEXT_IDX3   ( FLUX_NEXT_IDX2  )
+# endif
+
 # if ( EOS == EOS_NUCLEAR )
-#  define FLUX_YE          ( FLUX_NEXT_IDX2  )
+#  define FLUX_YE          ( FLUX_NEXT_IDX3  )
 #  define FLUX_DEDT_NU     ( FLUX_YE - 1     )
 # if ( NUC_TABLE_MODE == NUC_TABLE_MODE_TEMP )
 #  define FLUX_TEMP_IG     ( FLUX_YE - 2     )
-#  define FLUX_NEXT_IDX3   ( FLUX_YE - 3     )
+#  define FLUX_NEXT_IDX4   ( FLUX_YE - 3     )
 # else
-#  define FLUX_NEXT_IDX3   ( FLUX_YE - 2     )
+#  define FLUX_NEXT_IDX4   ( FLUX_YE - 2     )
 # endif
 # else
-#  define FLUX_NEXT_IDX3   ( FLUX_NEXT_IDX2  )
+#  define FLUX_NEXT_IDX4   ( FLUX_NEXT_IDX3  )
 # endif
 
 #endif // #if ( NCOMP_PASSIVE > 0 )
@@ -425,6 +448,10 @@
 
 # ifdef COSMIC_RAY
 #  define _CRAY               ( 1L << CRAY )
+# endif
+
+# ifdef EXACT_COOLING
+#  define _TCOOL              ( 1L << TCOOL )
 # endif
 
 # if ( EOS == EOS_NUCLEAR )
@@ -462,6 +489,10 @@
 
 # ifdef COSMIC_RAY
 #  define _FLUX_CRAY          ( 1L << FLUX_CRAY )
+# endif
+
+# ifdef EXACT_COOLING
+#  define _FLUX_TCOOL         ( 1L << FLUX_TCOOL )
 # endif
 
 # if ( EOS == EOS_NUCLEAR )
@@ -587,13 +618,20 @@
 #  define PAR_NATT_FLT_BUILTIN2   0
 # endif
 
+// interpolated gravitational potential when STORE_PAR_POT is adopted
+# if ( defined STORE_PAR_POT  &&  defined GRAVITY )
+#  define PAR_NATT_FLT_BUILTIN3   1
+# else
+#  define PAR_NATT_FLT_BUILTIN3   0
+# endif
+
 // **total** number of built-in particle attributes
-#  define PAR_NATT_FLT_BUILTIN    ( PAR_NATT_FLT_BUILTIN0 + PAR_NATT_FLT_BUILTIN1 + PAR_NATT_FLT_BUILTIN2 )
+#  define PAR_NATT_FLT_BUILTIN    ( PAR_NATT_FLT_BUILTIN0 + PAR_NATT_FLT_BUILTIN1 + PAR_NATT_FLT_BUILTIN2 + PAR_NATT_FLT_BUILTIN3 )
 #  define PAR_NATT_INT_BUILTIN    ( PAR_NATT_INT_BUILTIN0 )
 
 
-// number of particle attributes that we do not want to store on disk (currently time + acceleration*3)
-#  define PAR_NATT_FLT_UNSTORED   ( 1 + PAR_NATT_FLT_BUILTIN1 )
+// number of particle attributes that we do not want to store on disk (currently time + acceleration*3 + potential)
+#  define PAR_NATT_FLT_UNSTORED   ( 1 + PAR_NATT_FLT_BUILTIN1 + PAR_NATT_FLT_BUILTIN3 )
 #  define PAR_NATT_FLT_STORED     ( PAR_NATT_FLT_TOTAL - PAR_NATT_FLT_UNSTORED )
 #  define PAR_NATT_INT_UNSTORED   ( 0 )
 #  define PAR_NATT_INT_STORED     ( PAR_NATT_INT_TOTAL - PAR_NATT_INT_UNSTORED )
@@ -629,12 +667,16 @@
 #  define  PAR_PUID           1
 #  define  PAR_FLAG           2
 
-// always put acceleration and time at the END of the particle attribute list
+// always put acceleration, potential, and time at the END of the particle attribute list
 // --> make it easier to discard them when storing data on disk (see Output_DumpData_Total(_HDF5).cpp)
+// --> order is [..., AccX, AccY, AccZ, Pot, Time]
 # if ( defined STORE_PAR_ACC  &&  defined GRAVITY )
-#  define  PAR_ACCX           ( PAR_NATT_FLT_TOTAL - 4 )
-#  define  PAR_ACCY           ( PAR_NATT_FLT_TOTAL - 3 )
-#  define  PAR_ACCZ           ( PAR_NATT_FLT_TOTAL - 2 )
+#  define  PAR_ACCX           ( PAR_NATT_FLT_TOTAL - 4 - PAR_NATT_FLT_BUILTIN3 )
+#  define  PAR_ACCY           ( PAR_NATT_FLT_TOTAL - 3 - PAR_NATT_FLT_BUILTIN3 )
+#  define  PAR_ACCZ           ( PAR_NATT_FLT_TOTAL - 2 - PAR_NATT_FLT_BUILTIN3 )
+# endif
+# if ( defined STORE_PAR_POT  &&  defined GRAVITY )
+#  define  PAR_POT            ( PAR_NATT_FLT_TOTAL - 2 )
 # endif
 #  define  PAR_TIME           ( PAR_NATT_FLT_TOTAL - 1 )
 
@@ -652,6 +694,9 @@
 #  define _PAR_ACCX           ( 1L << PAR_ACCX )
 #  define _PAR_ACCY           ( 1L << PAR_ACCY )
 #  define _PAR_ACCZ           ( 1L << PAR_ACCZ )
+# endif
+# if ( defined STORE_PAR_POT  &&  defined GRAVITY )
+#  define _PAR_POT            ( 1L << PAR_POT )
 # endif
 #  define _PAR_TIME           ( 1L << PAR_TIME )
 #  define _PAR_POS            ( _PAR_POSX | _PAR_POSY | _PAR_POSZ )
@@ -678,8 +723,8 @@
 
 // particle type macros
 
-// number of particle types (default: 4)
-#  define  PAR_NTYPE                4
+// number of particle types (default: 5)
+#  define  PAR_NTYPE                5
 
 // particle type indices (must be in the range 0<=index<PAR_NTYPE except for PTYPE_TBA)
 #  define  PTYPE_TBA                (long_par)-1
@@ -687,6 +732,7 @@
 #  define  PTYPE_GENERIC_MASSIVE    (long_par)1
 #  define  PTYPE_DARK_MATTER        (long_par)2
 #  define  PTYPE_STAR               (long_par)3
+#  define  PTYPE_BLACK_HOLE         (long_par)4
 
 // particle uid to be assigned
 #  define  PUID_TBA                 (long_par)-1
@@ -917,7 +963,11 @@
 
 
 // number of ghost zones for computing derived fields
+#if ( MODEL == ELBDM )
+#        define DER_GHOST_SIZE      2
+#else
 #        define DER_GHOST_SIZE      1
+#endif
 
 
 // number of ghost zones for feedback
@@ -926,7 +976,6 @@
 #ifdef FEEDBACK
 #        define FB_GHOST_SIZE       3
 #endif
-
 
 
 // patch size (number of cells of a single patch in the x/y/z directions)
@@ -993,6 +1042,11 @@
 #else
 #  define SRC_NAUX_DLEP          0
 #  define SRC_NAUX_LIGHTBULB     0
+#endif
+#ifdef EXACT_COOLING
+#  define SRC_NAUX_EC            10    // SrcTerms.EC_AuxArray_Flt/Int[]
+#else
+#  define SRC_NAUX_EC            0
 #endif
 #  define SRC_NAUX_USER          10    // SrcTerms.User_AuxArray_Flt/Int[]
 
@@ -1344,6 +1398,14 @@
 #define BIDX( idx )     ( 1L << (idx) )
 
 
+// distance in 3D space
+#define DIST_SQR_3D( pos1, pos2 )   ( SQR(pos1[0] - pos2[0]) + \
+                                      SQR(pos1[1] - pos2[1]) + \
+                                      SQR(pos1[2] - pos2[2]) )
+#define DIST_3D_FLT( pos1, pos2 )   sqrtf( DIST_SQR_3D( pos1, pos2 ) )
+#define DIST_3D_DBL( pos1, pos2 )   sqrt( DIST_SQR_3D( pos1, pos2 ) )
+#define DIST_3D( pos1, pos2 )       SQRT( DIST_SQR_3D( pos1, pos2 ) )
+
 // helper macro for printing warning messages when resetting parameters
 #  define FORMAT_INT       %- 21d
 #  define FORMAT_LONG      %- 21ld
@@ -1390,6 +1452,12 @@
 // --> if we ever want to enable STORE_PAR_ACC without GRAVITY, remember to check all STORE_PAR_ACC in this header
 #ifndef GRAVITY
 #  undef STORE_PAR_ACC
+#endif
+
+// the particle potential is always interpolated from the gravitational potential
+// --> if we ever want to enable STORE_PAR_POT without GRAVITY, remember to check all STORE_PAR_POT in this header
+#ifndef GRAVITY
+#  undef STORE_PAR_POT
 #endif
 
 

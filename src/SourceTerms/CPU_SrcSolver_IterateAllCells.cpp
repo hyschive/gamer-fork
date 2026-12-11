@@ -119,7 +119,14 @@ void CPU_SrcSolver_IterateAllCells(
                                         SrcTerms.Lightbulb_AuxArrayDevPtr_Flt, SrcTerms.Lightbulb_AuxArrayDevPtr_Int );
 #        endif
 
-//       (3) user-defined
+#        ifdef EXACT_COOLING
+//       (3) exact cooling
+         if ( SrcTerms.ExactCooling )
+            SrcTerms.EC_FuncPtr       ( fluid, B, &SrcTerms, dt, dh, x, y, z, TimeNew, TimeOld, MinDens, MinPres, MinEint, PassiveFloor, &EoS,
+                                        SrcTerms.EC_AuxArrayDevPtr_Flt,        SrcTerms.EC_AuxArrayDevPtr_Int );
+#        endif
+
+//       (4) user-defined
          if ( SrcTerms.User )
             SrcTerms.User_FuncPtr     ( fluid, B, &SrcTerms, dt, dh, x, y, z, TimeNew, TimeOld, MinDens, MinPres, MinEint, PassiveFloor, &EoS,
                                         SrcTerms.User_AuxArrayDevPtr_Flt,      SrcTerms.User_AuxArrayDevPtr_Int );
