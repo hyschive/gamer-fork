@@ -139,11 +139,6 @@ void Init_Field()
 // 4. must put all built-in scalars at the END of the field list and with the same order as their
 //    corresponding symbolic constants (e.g., DUAL/CRAY) defined in Macro.h
 //    --> as we still rely on these constants (e.g., DENS, DUAL) in the fluid solvers
-#  ifdef EXACT_COOLING
-   Idx_TCool = AddField( "TCool",     FIXUP_FLUX_NO,  FIXUP_REST_NO,  FLOOR_YES, NORMALIZE_NO, INTERP_FRAC_NO  );
-   if ( Idx_TCool != TCOOL )        Aux_Error( ERROR_INFO, "inconsistent Idx_TCool (%d != %d) !!\n", Idx_TCool, TCOOL );
-#  endif
-
 #  if ( EOS == EOS_NUCLEAR )
 #  if ( NUC_TABLE_MODE == NUC_TABLE_MODE_TEMP )
    Idx_Temp_IG = AddField( "Temp_IG", FIXUP_FLUX_YES, FIXUP_REST_YES, FLOOR_YES, NORMALIZE_NO, INTERP_FRAC_NO  );
@@ -155,6 +150,11 @@ void Init_Field()
 
    Idx_Ye      = AddField( "Ye"     , FIXUP_FLUX_YES, FIXUP_REST_YES, FLOOR_YES, NORMALIZE_NO, INTERP_FRAC_YES );
    if ( Idx_Ye      != YE      )    Aux_Error( ERROR_INFO, "inconsistent Idx_Ye      (%d != %d) !!\n", Idx_Ye,      YE );
+#  endif // #if ( EOS == EOS_NUCLEAR )
+
+#  ifdef EXACT_COOLING
+   Idx_TCool = AddField( "TCool",     FIXUP_FLUX_NO,  FIXUP_REST_NO,  FLOOR_YES, NORMALIZE_NO, INTERP_FRAC_NO  );
+   if ( Idx_TCool != TCOOL )        Aux_Error( ERROR_INFO, "inconsistent Idx_TCool (%d != %d) !!\n", Idx_TCool, TCOOL );
 #  endif
 
 #  ifdef COSMIC_RAY
